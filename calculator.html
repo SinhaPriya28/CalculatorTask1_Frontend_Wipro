@@ -1,0 +1,127 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Nice Calculator</title>
+  <style>
+    :root {
+      --bg: #0f1724;
+      --panel: #0b1220;
+      --accent: #7c5cff;
+      --accent-2: #00d4ff;
+      --btn: #1b2430;
+      --btn-2: #263445;
+      --text: #e6eef8;
+    }
+    * { box-sizing: border-box }
+    html, body { height: 100%; margin: 0; font-family: sans-serif; }
+    body {
+      background: radial-gradient(1200px 600px at 10% 10%, rgba(124,92,255,0.12), transparent 8%),
+                  radial-gradient(900px 500px at 90% 90%, rgba(0,212,255,0.06), transparent 6%),
+                  var(--bg);
+      display: flex; align-items: center; justify-content: center; padding: 32px; color: var(--text);
+    }
+    .calculator {
+      width: 360px; max-width: 95vw;
+      background: rgba(255,255,255,0.02);
+      border-radius: 18px; padding: 18px;
+    }
+    .screen {
+      height: 86px; border-radius: 12px; padding: 12px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .small-display { font-size: 14px; opacity: 0.7; text-align: right; overflow: hidden; }
+    .main-display { font-size: 32px; font-weight: 600; text-align: right; }
+    .keys { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+    button.key {
+      height: 58px; border-radius: 12px; border: 0; cursor: pointer;
+      background: linear-gradient(180deg, var(--btn), var(--btn-2)); color: var(--text); font-size: 18px;
+    }
+    button.operator { background: linear-gradient(180deg, var(--accent), var(--accent-2)); color: #061224; font-weight: 700; }
+    button.accent { background: rgba(255,255,255,0.03); }
+    button.wide { grid-column: span 2; }
+  </style>
+</head>
+<body>
+  <main class="calculator">
+    <section class="screen">
+      <div class="small-display" id="expression">0</div>
+      <div class="main-display" id="result">0</div>
+    </section>
+    <section class="keys">
+      <button class="key accent" data-action="clear">C</button>
+      <button class="key accent" data-action="back">⌫</button>
+      <button class="key accent" data-action="percent">%</button>
+      <button class="key operator" data-value="/">÷</button>
+
+      <button class="key" data-value="7">7</button>
+      <button class="key" data-value="8">8</button>
+      <button class="key" data-value="9">9</button>
+      <button class="key operator" data-value="*">×</button>
+
+      <button class="key" data-value="4">4</button>
+      <button class="key" data-value="5">5</button>
+      <button class="key" data-value="6">6</button>
+      <button class="key operator" data-value="-">−</button>
+
+      <button class="key" data-value="1">1</button>
+      <button class="key" data-value="2">2</button>
+      <button class="key" data-value="3">3</button>
+      <button class="key operator" data-value="+">+</button>
+
+      <button class="key wide" data-action="negate">±</button>
+      <button class="key" data-value="0">0</button>
+      <button class="key" data-value=".">.</button>
+      <button class="key operator" data-action="equals">=</button>
+    </section>
+  </main>
+
+  <script>
+    const expressionEl = document.getElementById('expression');
+    const resultEl = document.getElementById('result');
+    let expr = '';
+
+    function updateDisplays(resOnly = false) {
+      if (!resOnly) expressionEl.textContent = expr || '0';
+    }
+
+    function pushValue(val) {
+      expr += val;
+      updateDisplays();
+    }
+
+    function clearAll() { expr = ''; updateDisplays(); }
+    function backspace() { expr = expr.slice(0, -1); updateDisplays(); }
+
+    function evaluateExpression() {
+      try {
+        const safeExpr = expr.replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-');
+        const value = Function('return (' + safeExpr + ')')();
+        localStorage.setItem("calcResult", value);
+        window.location.href = "result.html";
+      } catch {
+        localStorage.setItem("calcResult", "Error");
+        window.location.href = "result.html";
+      }
+    }
+
+    document.querySelectorAll('button.key').forEach(btn => {
+      const v = btn.getAttribute('data-value');
+      const action = btn.getAttribute('data-action');
+      btn.addEventListener('click', () => {
+        if (action) {
+          if (action === 'clear') clearAll();
+          else if (action === 'back') backspace();
+          else if (action === 'percent') pushValue('%');
+          else if (action === 'equals') evaluateExpression();
+          else if (action === 'negate') expr = expr.startsWith('-') ? expr.slice(1) : '-' + expr;
+        } else if (v) {
+          pushValue(v);
+        }
+      });
+    });
+  </script>
+</body>
+</html>

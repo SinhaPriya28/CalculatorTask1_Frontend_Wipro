@@ -1,0 +1,31 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Calculation Result</title>
+  <style>
+    body {
+      background: #0f1724; color: #e6eef8;
+      font-family: sans-serif; display: flex; align-items: center; justify-content: center; height: 100vh;
+      flex-direction: column;
+    }
+    .result {
+      font-size: 48px; font-weight: bold;
+      background: rgba(255,255,255,0.05); padding: 20px 40px; border-radius: 12px;
+    }
+    a {
+      color: #00d4ff; text-decoration: none; margin-top: 20px; font-size: 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="result" id="finalResult"></div>
+  <a href="calculator.html">← Back to Calculator</a>
+
+  <script>
+    const res = localStorage.getItem("calcResult") || "No result";
+    document.getElementById("finalResult").textContent = res;
+  </script>
+</body>
+</html>
